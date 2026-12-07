@@ -8,6 +8,5 @@ resource "konnect_gateway_service" "this" {
   tags             = local.tags
 }
 
-# Service-level enforced plugins: none today (enforced_service_plugin_names = []).
-# When one is added, attach it to konnect_gateway_service.this.id with
-# local.service_plugin_config[<name>]. It will apply to every route on this service.
+# Service-level enforced plugins (var.enforced_service_plugin_names) are created in plugins.tf
+# with service_id = konnect_gateway_service.this.id, so they apply to every route on this service.

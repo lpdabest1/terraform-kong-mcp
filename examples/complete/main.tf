@@ -1,7 +1,7 @@
 module "claims_mcp" {
   # Consumers use:
-  #   source = "git::https://github.com/your-org/terraform-kong-mcp.git?ref=v1.0.0"
-  source = "../.."
+  #   source = "git::https://github.com/your-org/terraform-kong-mcp.git//modules/user-mcp?ref=v1.0.0"
+  source = "../../modules/user-mcp"
 
   ai_name     = "claims"
   oidc_issuer = "https://login.example.com/oauth2/default"
@@ -15,7 +15,6 @@ module "claims_mcp" {
     path     = "/mcp"
     port     = 8443
     protocol = "https"
-    plugins  = {}
   }
 
   mcp_route = {

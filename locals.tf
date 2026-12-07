@@ -23,9 +23,11 @@ locals {
   # ---------------------------------------------------------------------------
   # Plugin lists (defaults live in modules/plugins)
   # ---------------------------------------------------------------------------
-  supported_plugins             = ["mcp-proxy", "openid-connect", "rate-limiting", "request-termination", "pre-function"]
-  enforced_service_plugin_names = []
-  enforced_route_plugin_names   = ["mcp-proxy", "openid-connect", "rate-limiting"] # main route only
+  supported_plugins = ["mcp-proxy", "openid-connect", "rate-limiting", "rate-limiting-advanced", "request-termination", "pre-function"]
+
+  # Set by the use-case wrappers (modules/agentcore, modules/user-mcp); root defaults keep the original behavior.
+  enforced_service_plugin_names = var.enforced_service_plugin_names # service level: applies to every route on the service
+  enforced_route_plugin_names   = var.enforced_route_plugin_names   # main route only
 
   service_plugin_config = {
     for p in local.enforced_service_plugin_names : p => try(var.service.plugins[p], {})
@@ -153,6 +155,7 @@ locals {
     # Main: enforced plugins, team config overrides
     {
       for p, cfg in local.main_route_plugin_config : "main:${p}" => {
+        scope  = "route"
         route  = "main"
         plugin = p
         config = cfg
@@ -162,6 +165,7 @@ locals {
     # Well-known: exactly one plugin per type
     {
       for type, cfg in local.well_known_enabled : "wk-${type}:${cfg.plugin}" => {
+        scope  = "route"
         route  = "wk-${type}"
         plugin = cfg.plugin
         config = merge(
@@ -175,6 +179,7 @@ locals {
     merge([
       for name, r in local.additional_enabled : {
         for p, cfg in r.plugins : "extra-${name}:${p}" => {
+          scope  = "route"
           route  = "extra-${name}"
           plugin = p
           config = merge(
@@ -187,9 +192,21 @@ locals {
     ]...),
   )
 
+  # Service-level enforced plugins, keyed "service:<plugin>". route is "" (not used).
+  service_plugins = {
+    for p, cfg in local.service_plugin_config : "service:${p}" => {
+      scope  = "service"
+      route  = ""
+      plugin = p
+      config = cfg
+    }
+  }
+
+  all_plugins = merge(local.service_plugins, local.route_plugins)
+
   plugins_by_name = {
-    for p in distinct([for _, v in local.route_plugins : v.plugin]) : p => {
-      for k, v in local.route_plugins : k => v if v.plugin == p
+    for p in distinct([for _, v in local.all_plugins : v.plugin]) : p => {
+      for k, v in local.all_plugins : k => v if v.plugin == p
     }
   }
 }

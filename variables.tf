@@ -43,7 +43,7 @@ variable "service" {
 variable "mcp_route" {
   description = <<-EOT
     Main MCP route at /<domain>/mcp/<ai_name>.
-    plugins = config overrides for enforced route plugins (mcp-proxy, openid-connect, rate-limiting).
+    plugins = config overrides for the enforced route plugins (default: mcp-proxy, openid-connect, rate-limiting).
   EOT
   type = object({
     methods = optional(list(string), ["GET", "POST", "OPTIONS"])
@@ -58,7 +58,7 @@ variable "mcp_route" {
 
   validation {
     condition     = alltrue([for p in keys(var.mcp_route.plugins) : contains(local.enforced_route_plugin_names, p)])
-    error_message = "mcp_route.plugins only accepts enforced route plugins: mcp-proxy, openid-connect, rate-limiting."
+    error_message = "mcp_route.plugins only accepts the enforced route plugins (see enforced_route_plugin_names)."
   }
 }
 
@@ -157,5 +157,43 @@ variable "additional_routes" {
       for _, r in var.additional_routes : [for m in try(r.methods, []) : contains(local.http_methods, m)]
     ]))
     error_message = "additional_routes methods must be valid HTTP methods."
+  }
+}
+
+variable "enforced_service_plugin_names" {
+  description = <<-EOT
+    Plugins enforced at service level (apply to every route on the service). Config comes from service.plugins.
+    Set by the use-case wrappers; the root default enforces none.
+  EOT
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = alltrue([for p in var.enforced_service_plugin_names : contains(local.supported_plugins, p)])
+    error_message = "enforced_service_plugin_names must be a subset of: ${join(", ", local.supported_plugins)}."
+  }
+
+  validation {
+    condition     = length(distinct(var.enforced_service_plugin_names)) == length(var.enforced_service_plugin_names)
+    error_message = "enforced_service_plugin_names must not contain duplicates."
+  }
+}
+
+variable "enforced_route_plugin_names" {
+  description = <<-EOT
+    Plugins enforced on the main MCP route only (never on well-known or additional routes). Config comes from mcp_route.plugins.
+    Set by the use-case wrappers; the root default is mcp-proxy, openid-connect, rate-limiting.
+  EOT
+  type        = list(string)
+  default     = ["mcp-proxy", "openid-connect", "rate-limiting"]
+
+  validation {
+    condition     = alltrue([for p in var.enforced_route_plugin_names : contains(local.supported_plugins, p)])
+    error_message = "enforced_route_plugin_names must be a subset of: ${join(", ", local.supported_plugins)}."
+  }
+
+  validation {
+    condition     = length(distinct(var.enforced_route_plugin_names)) == length(var.enforced_route_plugin_names)
+    error_message = "enforced_route_plugin_names must not contain duplicates."
   }
 }
