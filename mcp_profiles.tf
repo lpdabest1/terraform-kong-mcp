@@ -2,16 +2,17 @@
 #
 # agentcore
 #   Service level (always created): pre-function, openid-connect.
-#   Callers may also add any other supported plugin on the service.
-#   Main route only: mcp-proxy, rate-limiting, rate-limiting-advanced.
-#   openid-connect is enforced on the service, so it is not allowed on the route.
+#   Callers may also add any other supported plugin on the service or the main route,
+#   except plugins already enforced on the service (pre-function, openid-connect).
+#   Main route (always created): mcp-proxy, rate-limiting, rate-limiting-advanced.
 #   Only the main route is created: well_known and additional_routes are not allowed,
 #   because service-level plugins would otherwise apply to those routes too.
 #
 # user
 #   Service level: nothing enforced. Callers may add any supported plugin on the service.
-#   Main route only: mcp-proxy, openid-connect, rate-limiting.
-#   well_known and additional_routes are allowed.
+#   Main route (always created): mcp-proxy, openid-connect, rate-limiting.
+#   Callers may also add any other supported plugin on the main route.
+#   well_known and additional_routes are allowed. Additional routes take any supported plugin; nothing is enforced on them.
 #
 # Caller plugin config is merged over the defaults in modules/plugins/<name>/locals.tf.
 

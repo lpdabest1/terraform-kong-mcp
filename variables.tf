@@ -1,10 +1,12 @@
 variable "mcp_type" {
   description = <<-EOT
     Use case. Selects the profile (enforced plugins and allowed route kinds):
-      agentcore - service always gets pre-function and openid-connect. Main route only: mcp-proxy, rate-limiting, rate-limiting-advanced.
-                  No well_known or additional_routes. Callers may add other supported plugins on the service.
-      user      - no service plugins enforced; callers may add any supported plugin on the service.
-                  Main route only: mcp-proxy, openid-connect, rate-limiting. well_known and additional_routes allowed.
+      agentcore - service always gets pre-function and openid-connect. Main route always gets mcp-proxy, rate-limiting, rate-limiting-advanced.
+                  No well_known or additional_routes. Callers may add other supported plugins on the service or the main route
+                  (except plugins already enforced on the service).
+      user      - no service plugins enforced. Main route always gets mcp-proxy, openid-connect, rate-limiting.
+                  Callers may add any supported plugin on the service, the main route, or additional routes.
+                  well_known and additional_routes allowed.
   EOT
   type        = string
 
@@ -60,7 +62,8 @@ variable "service" {
 variable "mcp_route" {
   description = <<-EOT
     Main MCP route at /<domain>/mcp/<ai_name>.
-    plugins = config overrides for the route plugins enforced by mcp_type.
+    plugins = config for the route plugins enforced by mcp_type, plus any other supported plugin
+    (except a plugin this mcp_type already enforces on the service).
   EOT
   type = object({
     methods = optional(list(string), ["GET", "POST", "OPTIONS"])
@@ -79,8 +82,8 @@ variable "mcp_route" {
   }
 
   validation {
-    condition     = alltrue([for p in keys(var.mcp_route.plugins) : contains(local.enforced_route_plugin_names, p)])
-    error_message = "mcp_route.plugins only accepts the route plugins enforced by this mcp_type: ${join(", ", local.enforced_route_plugin_names)}."
+    condition     = alltrue([for p in keys(var.mcp_route.plugins) : contains(local.supported_plugins, p)])
+    error_message = "mcp_route.plugins keys must be in supported_plugins: ${join(", ", local.supported_plugins)}."
   }
 }
 
@@ -142,6 +145,7 @@ variable "additional_routes" {
     Extra routes under the MCP prefix. Each map key is the route name.
     Path: /<domain>/mcp/<ai_name>/<key>, or /<domain>/mcp/<ai_name><path_suffix> if set.
     The prefix is always applied; there is no full-path override.
+    plugins may name any supported plugin; nothing is enforced on these routes.
 
     additional_routes = {
       health = {

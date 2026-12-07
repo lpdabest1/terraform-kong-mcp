@@ -40,8 +40,14 @@ locals {
     for p in local.service_plugin_names : p => try(var.service.plugins[p], {})
   }
 
+  # Enforced main-route plugins plus any the caller listed in mcp_route.plugins.
+  main_route_plugin_names = distinct(concat(
+    local.enforced_route_plugin_names,
+    keys(var.mcp_route.plugins),
+  ))
+
   main_route_plugin_config = {
-    for p in local.enforced_route_plugin_names : p => try(var.mcp_route.plugins[p], {})
+    for p in local.main_route_plugin_names : p => try(var.mcp_route.plugins[p], {})
   }
 
   # ---------------------------------------------------------------------------
