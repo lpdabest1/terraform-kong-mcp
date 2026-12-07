@@ -48,8 +48,6 @@ AgentCore and `pre-function`: there is no default Lua and no Terraform check. If
 | `domain_mappings` | map(string) | Override existing domain mappings (new keys rejected). Optional. |
 | `service` | object | Upstream: `host`, `path` ("/"), `port` (443), `protocol` ("https"), `plugins` ({}: config for the profile's service-level plugins). |
 | `mcp_route` | object | Main route: `methods` (GET, POST, OPTIONS), `plugins` overrides for the enforced route plugins. |
-| `enforced_service_plugin_names` | list(string) | Plugins enforced on the service. Default `[]`. Set by the wrappers; must be in `supported_plugins`. |
-| `enforced_route_plugin_names` | list(string) | Plugins enforced on the main route only. Default `["mcp-proxy","openid-connect","rate-limiting"]`. Set by the wrappers. |
 | `well_known` | map(any) | `user` only. Only listed types are created: `protected-resource`, `authorization-server`, `jwks`, `dcr`. Each: `enabled` (true), `path_suffix`, `methods`, `plugin = { name, config }`. |
 | `additional_routes` | map(any) | `user` only. Extra routes keyed by name: `enabled` (true), `path_suffix`, `methods`, `plugins`. |
 
