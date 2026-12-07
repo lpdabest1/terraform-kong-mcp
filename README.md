@@ -17,16 +17,16 @@ Requires Terraform >= 1.9 and the `kong/konnect` provider `~> 3.31.0`.
 | `agentcore` | `pre-function`, `openid-connect` | `mcp-proxy`, `rate-limiting`, `rate-limiting-advanced` | not allowed |
 | `user` | none | `mcp-proxy`, `openid-connect`, `rate-limiting` | allowed |
 
-The profiles live in [`modules/agentcore`](modules/agentcore) and [`modules/user-mcp`](modules/user-mcp). They are config only: no resources, no data sources. Each has one output, `profile`, with the same shape in both:
+The profiles live in [`mcp_profiles.tf`](mcp_profiles.tf) as `local.mcp_profiles`. `local.profile = local.mcp_profiles[var.mcp_type]` picks one. Each entry has the same shape:
 
 | Field | Meaning |
 | --- | --- |
+| `enforced_service_plugin_names` | Plugins created on the service. |
+| `enforced_route_plugin_names` | Plugins created on the main route only. |
 | `allow_well_known` | Whether `well_known` may be set. |
 | `allow_additional_routes` | Whether `additional_routes` may be set. |
 | `required_service_plugins` | Plugins that must appear in `service.plugins` (empty for both today). |
 | `plugin_defaults` | Use-case overrides of plugin defaults, keyed by plugin name (empty today). Applied under the caller's config. |
-
-`profiles.tf` calls both modules; `local.profile = local.profiles[var.mcp_type]` picks one.
 
 Plan-time errors:
 

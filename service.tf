@@ -10,7 +10,7 @@ resource "konnect_gateway_service" "this" {
   lifecycle {
     precondition {
       condition = alltrue(flatten([
-        for _, p in local.profiles : [
+        for _, p in local.mcp_profiles : [
           for n in concat(p.enforced_service_plugin_names, p.enforced_route_plugin_names) : contains(local.supported_plugins, n)
         ]
       ]))
@@ -19,5 +19,5 @@ resource "konnect_gateway_service" "this" {
   }
 }
 
-# Service-level enforced plugins (var.enforced_service_plugin_names) are created in plugins.tf
+# Service-level enforced plugins (local.profile.enforced_service_plugin_names) are created in plugins.tf
 # with service_id = konnect_gateway_service.this.id, so they apply to every route on this service.

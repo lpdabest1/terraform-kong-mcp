@@ -25,12 +25,7 @@ locals {
   # ---------------------------------------------------------------------------
   supported_plugins = ["mcp-proxy", "openid-connect", "rate-limiting", "rate-limiting-advanced", "request-termination", "pre-function"]
 
-  # Use-case profile (config only, from modules/agentcore and modules/user-mcp), selected by var.mcp_type.
-  profiles = {
-    agentcore = module.agentcore.profile
-    user      = module.user_mcp.profile
-  }
-  profile = local.profiles[var.mcp_type]
+  # Use-case profile: defined in mcp_profiles.tf and selected by var.mcp_type (local.profile).
 
   enforced_service_plugin_names = local.profile.enforced_service_plugin_names # service level: applies to every route on the service
   enforced_route_plugin_names   = local.profile.enforced_route_plugin_names   # main route only
