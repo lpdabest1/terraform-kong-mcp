@@ -84,9 +84,6 @@ locals {
     }
   }
 
-  # TODO: pending list from the platform team (fields teams may not override).
-  locked_fields = { for type in keys(local.well_known_catalog) : type => {} }
-
   # Well-known: normalize
   well_known_input = {
     for type, cfg in var.well_known : type => {
@@ -100,13 +97,12 @@ locals {
 
   well_known_enabled = { for type, cfg in local.well_known_input : type => cfg if cfg.enabled && local.profile.allow_well_known }
 
-  # request-termination bodies: catalog default (optional) + team body + locked, nulls dropped
+  # request-termination bodies: catalog default (optional) + caller body, nulls dropped
   rt_bodies = {
     for type, cfg in local.well_known_enabled : type => jsonencode({
       for k, v in merge(
         { for dk, dv in local.well_known_catalog[type].default_body : dk => dv if try(cfg.config.inherit_defaults, true) },
         try(cfg.config.body, {}),
-        local.locked_fields[type],
       ) : k => v if v != null
     }) if cfg.plugin == "request-termination"
   }

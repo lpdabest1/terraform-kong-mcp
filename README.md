@@ -86,7 +86,6 @@ Defaults worth knowing:
 ## Open items (TODO)
 
 - `locals.tf`: real control plane lookup (`control_plane_id`), `default_domain_mappings`, `domain_key`, `gateway_public_host` are placeholders.
-- `locals.tf`: `locked_fields` list from the platform team.
 - Confirm well-known paths for `dcr` and `jwks`.
 - AgentCore: the real `pre-function` Lua (`examples/agentcore/lua/access.lua` is a placeholder).
 - Confirm Kong's apply-time error for an AgentCore call with no pre-function code.
