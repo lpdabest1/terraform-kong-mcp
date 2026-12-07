@@ -19,5 +19,5 @@ resource "konnect_gateway_service" "this" {
   }
 }
 
-# Service-level enforced plugins (local.profile.enforced_service_plugin_names) are created in plugins.tf
+# Service-level plugins (enforced by the profile, plus any in service.plugins) are created in plugins.tf
 # with service_id = konnect_gateway_service.this.id, so they apply to every route on this service.

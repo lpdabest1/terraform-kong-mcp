@@ -14,24 +14,26 @@ Requires Terraform >= 1.9 and the `kong/konnect` provider `~> 3.31.0`.
 
 | `mcp_type` | Service-level (every route on the service) | Main route only | `well_known` / `additional_routes` |
 | --- | --- | --- | --- |
-| `agentcore` | `pre-function`, `openid-connect` | `mcp-proxy`, `rate-limiting`, `rate-limiting-advanced` | not allowed |
-| `user` | none | `mcp-proxy`, `openid-connect`, `rate-limiting` | allowed |
+| `agentcore` | `pre-function`, `openid-connect` (always), plus any other supported plugin the caller lists | `mcp-proxy`, `rate-limiting`, `rate-limiting-advanced` | not allowed |
+| `user` | none enforced; the caller may add any supported plugin | `mcp-proxy`, `openid-connect`, `rate-limiting` | allowed |
+
+Service plugins are enforced plus optional for both types. The service plugin set is the union of the profile's `enforced_service_plugin_names` and the keys of `service.plugins`. Enforced plugins are always created; their config (and any optional plugin's) comes from the caller, or from the plugin-module defaults if the caller leaves them unset.
 
 The profiles live in [`mcp_profiles.tf`](mcp_profiles.tf) as `local.mcp_profiles`. `local.profile = local.mcp_profiles[var.mcp_type]` picks one. Each entry has the same shape:
 
 | Field | Meaning |
 | --- | --- |
-| `enforced_service_plugin_names` | Plugins created on the service. |
+| `enforced_service_plugin_names` | Plugins always created on the service. |
 | `enforced_route_plugin_names` | Plugins created on the main route only. |
 | `allow_well_known` | Whether `well_known` may be set. |
 | `allow_additional_routes` | Whether `additional_routes` may be set. |
-| `plugin_defaults` | Use-case overrides of plugin defaults, keyed by plugin name (empty today). Applied under the caller's config. |
 
 Plan-time errors:
 
 - `well_known` or `additional_routes` set when the profile doesn't allow it (AgentCore).
 - `mcp_route.plugins` configuring a service-enforced plugin (AgentCore: `openid-connect`).
-- `service.plugins` or `mcp_route.plugins` keys outside the profile's enforced lists. Nothing is dropped silently.
+- `service.plugins` keys that are not in `supported_plugins`.
+- `mcp_route.plugins` keys outside the profile's enforced route list. Nothing is dropped silently.
 - An invalid `mcp_type`.
 
 AgentCore and `pre-function`: there is no default Lua and no Terraform check. If an AgentCore caller gives no `service.plugins.pre-function` code, plan succeeds and Kong rejects the plugin at apply with its own error.
@@ -44,7 +46,7 @@ AgentCore and `pre-function`: there is no default Lua and no Terraform check. If
 | `ai_name` | string | MCP name used in every path. Lowercase letters, numbers, hyphens. |
 | `oidc_issuer` | string | OIDC issuer for openid-connect and well-known defaults. |
 | `domain_mappings` | map(string) | Override existing domain mappings (new keys rejected). Optional. |
-| `service` | object | Upstream: `host`, `path` ("/"), `port` (443), `protocol` ("https"), `plugins` ({}: config for the profile's service-level plugins). |
+| `service` | object | Upstream: `host`, `path` ("/"), `port` (443), `protocol` ("https"), `plugins` ({}: config for enforced service plugins and any other supported plugin). |
 | `mcp_route` | object | Main route: `methods` (GET, POST, OPTIONS), `plugins` overrides for the enforced route plugins. |
 | `well_known` | map(any) | `user` only. Only listed types are created: `protected-resource`, `authorization-server`, `jwks`, `dcr`. Each: `enabled` (true), `path_suffix`, `methods`, `plugin = { name, config }`. |
 | `additional_routes` | map(any) | `user` only. Extra routes keyed by name: `enabled` (true), `path_suffix`, `methods`, `plugins`. |

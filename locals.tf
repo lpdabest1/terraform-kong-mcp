@@ -30,18 +30,18 @@ locals {
   enforced_service_plugin_names = local.profile.enforced_service_plugin_names # service level: applies to every route on the service
   enforced_route_plugin_names   = local.profile.enforced_route_plugin_names   # main route only
 
+  # Enforced service plugins plus any the caller listed in service.plugins.
+  service_plugin_names = distinct(concat(
+    local.enforced_service_plugin_names,
+    keys(var.service.plugins),
+  ))
+
   service_plugin_config = {
-    for p in local.enforced_service_plugin_names : p => merge(
-      try(local.profile.plugin_defaults[p], {}),
-      try(var.service.plugins[p], {}),
-    )
+    for p in local.service_plugin_names : p => try(var.service.plugins[p], {})
   }
 
   main_route_plugin_config = {
-    for p in local.enforced_route_plugin_names : p => merge(
-      try(local.profile.plugin_defaults[p], {}),
-      try(var.mcp_route.plugins[p], {}),
-    )
+    for p in local.enforced_route_plugin_names : p => try(var.mcp_route.plugins[p], {})
   }
 
   # ---------------------------------------------------------------------------

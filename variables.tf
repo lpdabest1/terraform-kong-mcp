@@ -1,10 +1,10 @@
 variable "mcp_type" {
   description = <<-EOT
     Use case. Selects the profile (enforced plugins and allowed route kinds):
-      agentcore - service: pre-function, openid-connect. Main route only: mcp-proxy, rate-limiting, rate-limiting-advanced.
-                  No well_known or additional_routes.
-      user      - no service plugins. Main route only: mcp-proxy, openid-connect, rate-limiting.
-                  well_known and additional_routes allowed.
+      agentcore - service always gets pre-function and openid-connect. Main route only: mcp-proxy, rate-limiting, rate-limiting-advanced.
+                  No well_known or additional_routes. Callers may add other supported plugins on the service.
+      user      - no service plugins enforced; callers may add any supported plugin on the service.
+                  Main route only: mcp-proxy, openid-connect, rate-limiting. well_known and additional_routes allowed.
   EOT
   type        = string
 
@@ -41,7 +41,7 @@ variable "domain_mappings" {
 }
 
 variable "service" {
-  description = "Upstream service. plugins = config for the service-level plugins enforced by mcp_type."
+  description = "Upstream service. plugins = config for service-level plugins (enforced by mcp_type, plus any other supported plugin)."
   type = object({
     host     = string
     path     = optional(string, "/")
@@ -51,8 +51,8 @@ variable "service" {
   })
 
   validation {
-    condition     = alltrue([for p in keys(var.service.plugins) : contains(local.enforced_service_plugin_names, p)])
-    error_message = "service.plugins only accepts the service plugins enforced by this mcp_type: ${join(", ", local.enforced_service_plugin_names)}."
+    condition     = alltrue([for p in keys(var.service.plugins) : contains(local.supported_plugins, p)])
+    error_message = "service.plugins keys must be in supported_plugins: ${join(", ", local.supported_plugins)}."
   }
 
 }
