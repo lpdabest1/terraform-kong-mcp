@@ -17,26 +17,20 @@
 # Caller's service.plugins / mcp_route.plugins are merged on top.
 
 locals {
-  # compact([]) is list(string). keys({}) and tolist([]) are empty tuples or list(dynamic) and would not
-  # type-unify cleanly with the non-empty lists in the other profile.
-  empty_string_list = compact([])
-
   mcp_profiles = {
     agentcore = {
-      enforced_service_plugin_names = tolist(["pre-function", "openid-connect"])
-      enforced_route_plugin_names   = tolist(["mcp-proxy", "rate-limiting", "rate-limiting-advanced"])
+      enforced_service_plugin_names = ["pre-function", "openid-connect"]
+      enforced_route_plugin_names   = ["mcp-proxy", "rate-limiting", "rate-limiting-advanced"]
       allow_well_known              = false
       allow_additional_routes       = false
-      required_service_plugins      = local.empty_string_list
-      plugin_defaults               = tomap({})
+      plugin_defaults               = {}
     }
     user = {
-      enforced_service_plugin_names = local.empty_string_list
-      enforced_route_plugin_names   = tolist(["mcp-proxy", "openid-connect", "rate-limiting"])
+      enforced_service_plugin_names = []
+      enforced_route_plugin_names   = ["mcp-proxy", "openid-connect", "rate-limiting"]
       allow_well_known              = true
       allow_additional_routes       = true
-      required_service_plugins      = local.empty_string_list
-      plugin_defaults               = tomap({})
+      plugin_defaults               = {}
     }
   }
 

@@ -55,10 +55,6 @@ variable "service" {
     error_message = "service.plugins only accepts the service plugins enforced by this mcp_type: ${join(", ", local.enforced_service_plugin_names)}."
   }
 
-  validation {
-    condition     = alltrue([for p in local.profile.required_service_plugins : contains(keys(var.service.plugins), p)])
-    error_message = "service.plugins must include: ${join(", ", local.profile.required_service_plugins)}."
-  }
 }
 
 variable "mcp_route" {

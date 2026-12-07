@@ -25,7 +25,6 @@ The profiles live in [`mcp_profiles.tf`](mcp_profiles.tf) as `local.mcp_profiles
 | `enforced_route_plugin_names` | Plugins created on the main route only. |
 | `allow_well_known` | Whether `well_known` may be set. |
 | `allow_additional_routes` | Whether `additional_routes` may be set. |
-| `required_service_plugins` | Plugins that must appear in `service.plugins` (empty for both today). |
 | `plugin_defaults` | Use-case overrides of plugin defaults, keyed by plugin name (empty today). Applied under the caller's config. |
 
 Plan-time errors:
@@ -33,7 +32,6 @@ Plan-time errors:
 - `well_known` or `additional_routes` set when the profile doesn't allow it (AgentCore).
 - `mcp_route.plugins` configuring a service-enforced plugin (AgentCore: `openid-connect`).
 - `service.plugins` or `mcp_route.plugins` keys outside the profile's enforced lists. Nothing is dropped silently.
-- A name in `required_service_plugins` missing from `service.plugins`.
 - An invalid `mcp_type`.
 
 AgentCore and `pre-function`: there is no default Lua and no Terraform check. If an AgentCore caller gives no `service.plugins.pre-function` code, plan succeeds and Kong rejects the plugin at apply with its own error.
