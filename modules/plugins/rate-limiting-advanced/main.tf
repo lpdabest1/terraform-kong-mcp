@@ -7,14 +7,14 @@ resource "konnect_gateway_plugin_rate_limiting_advanced" "this" {
   tags             = var.tags
 
   config = {
-    limit               = local.limit
-    window_size         = local.window_size
-    window_type         = local.window_type
-    identifier          = local.identifier
-    strategy            = local.strategy
-    sync_rate           = var.config.sync_rate
-    hide_client_headers = var.config.hide_client_headers
-    error_code          = var.config.error_code
-    error_message       = var.config.error_message
+    limit               = local.config.limit
+    window_size         = local.config.window_size
+    window_type         = local.config.window_type
+    identifier          = local.config.identifier
+    strategy            = local.config.strategy
+    sync_rate           = local.config.sync_rate
+    hide_client_headers = local.config.hide_client_headers
+    error_code          = local.config.error_code
+    error_message       = local.config.error_message
   }
 }

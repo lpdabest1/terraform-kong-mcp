@@ -1,4 +1,6 @@
 variable "control_plane_id" { type = string }
+variable "tags" { type = list(string) }
+
 variable "route_id" {
   description = "Attach the plugin to this route. Set exactly one of route_id or service_id."
   type        = string
@@ -15,9 +17,9 @@ variable "service_id" {
     error_message = "Set exactly one of route_id or service_id."
   }
 }
-variable "tags" { type = list(string) }
 
 variable "config" {
+  description = "Overrides for default_config in locals.tf. Unset (null) attributes keep the default."
   type = object({
     second              = optional(number)
     minute              = optional(number)
@@ -32,10 +34,4 @@ variable "config" {
   })
   default  = {}
   nullable = false
-}
-
-locals {
-  # Default: 60 requests/minute when the team sets no limit at all.
-  no_limit_set = alltrue([for k in ["second", "minute", "hour", "day", "month", "year"] : var.config[k] == null])
-  minute       = local.no_limit_set ? 60 : var.config.minute
 }

@@ -1,8 +1,9 @@
 module "agentcore_mcp" {
   # Consumers use:
-  #   source = "git::https://github.com/your-org/terraform-kong-mcp.git//modules/agentcore?ref=v1.0.0"
-  source = "../../modules/agentcore"
+  #   source = "git::https://github.com/your-org/terraform-kong-mcp.git?ref=v1.0.0"
+  source = "../.."
 
+  mcp_type    = "agentcore"
   ai_name     = "claims-agent"
   oidc_issuer = "https://login.example.com/oauth2/default"
 
@@ -11,7 +12,8 @@ module "agentcore_mcp" {
     path = "/mcp"
 
     plugins = {
-      # Required: at least one phase. No safe default Lua exists.
+      # AgentCore enforces pre-function. There is no default Lua and no Terraform check:
+      # without code here, Kong rejects the plugin when it is applied.
       pre-function = {
         access = [file("${path.module}/lua/access.lua")]
       }

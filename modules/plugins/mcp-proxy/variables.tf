@@ -1,4 +1,6 @@
 variable "control_plane_id" { type = string }
+variable "tags" { type = list(string) }
+
 variable "route_id" {
   description = "Attach the plugin to this route. Set exactly one of route_id or service_id."
   type        = string
@@ -15,9 +17,9 @@ variable "service_id" {
     error_message = "Set exactly one of route_id or service_id."
   }
 }
-variable "tags" { type = list(string) }
 
 variable "config" {
+  description = "Overrides for default_config in locals.tf. Unset (null) attributes keep the default."
   type = object({
     mode                  = optional(string)
     max_request_body_size = optional(number)
@@ -29,8 +31,4 @@ variable "config" {
     condition     = var.config.mode == null || contains(["passthrough-listener", "conversion-listener", "conversion-only", "listener"], coalesce(var.config.mode, ""))
     error_message = "mcp-proxy mode must be one of: passthrough-listener, conversion-listener, conversion-only, listener."
   }
-}
-
-locals {
-  mode = coalesce(var.config.mode, "passthrough-listener")
 }

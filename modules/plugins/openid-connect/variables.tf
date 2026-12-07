@@ -1,4 +1,6 @@
 variable "control_plane_id" { type = string }
+variable "tags" { type = list(string) }
+
 variable "route_id" {
   description = "Attach the plugin to this route. Set exactly one of route_id or service_id."
   type        = string
@@ -15,7 +17,6 @@ variable "service_id" {
     error_message = "Set exactly one of route_id or service_id."
   }
 }
-variable "tags" { type = list(string) }
 
 variable "issuer" { type = string }
 
@@ -25,6 +26,7 @@ variable "resource_url" {
 }
 
 variable "config" {
+  description = "Overrides for default_config in locals.tf. Unset (null) attributes keep the default."
   type = object({
     scopes_required   = optional(list(string))
     audience_required = optional(list(string))
@@ -32,10 +34,4 @@ variable "config" {
   })
   default  = {}
   nullable = false
-}
-
-locals {
-  # TODO: confirm defaults with the platform team (auth methods, audience binding).
-  auth_methods      = coalesce(var.config.auth_methods, ["bearer"])
-  audience_required = coalesce(var.config.audience_required, [var.resource_url])
 }

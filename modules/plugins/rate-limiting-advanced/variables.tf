@@ -20,8 +20,8 @@ variable "service_id" {
 
 variable "config" {
   description = <<-EOT
+    Overrides for default_config in locals.tf. Unset (null) attributes keep the default.
     limit and window_size are parallel lists (one limit per window, window in seconds).
-    Default when unset: limit = [60], window_size = [60] (60 requests per minute).
   EOT
   type = object({
     limit               = optional(list(number))
@@ -56,13 +56,4 @@ variable "config" {
     condition     = coalesce(var.config.strategy, "local") == "local" || var.config.sync_rate != null
     error_message = "rate-limiting-advanced needs sync_rate when strategy is cluster or redis."
   }
-}
-
-locals {
-  # TODO: confirm defaults with the platform team.
-  limit       = coalesce(var.config.limit, [60])
-  window_size = coalesce(var.config.window_size, [60])
-  window_type = coalesce(var.config.window_type, "sliding")
-  identifier  = coalesce(var.config.identifier, "consumer")
-  strategy    = coalesce(var.config.strategy, "local")
 }

@@ -6,8 +6,8 @@ resource "konnect_gateway_plugin_openid_connect" "this" {
 
   config = {
     issuer            = var.issuer
-    auth_methods      = local.auth_methods
-    audience_required = local.audience_required
-    scopes_required   = var.config.scopes_required
+    auth_methods      = local.config.auth_methods
+    audience_required = local.config.audience_required
+    scopes_required   = local.config.scopes_required
   }
 }

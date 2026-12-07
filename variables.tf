@@ -1,3 +1,19 @@
+variable "mcp_type" {
+  description = <<-EOT
+    Use case. Selects the profile (enforced plugins and allowed route kinds):
+      agentcore - service: pre-function, openid-connect. Main route only: mcp-proxy, rate-limiting, rate-limiting-advanced.
+                  No well_known or additional_routes.
+      user      - no service plugins. Main route only: mcp-proxy, openid-connect, rate-limiting.
+                  well_known and additional_routes allowed.
+  EOT
+  type        = string
+
+  validation {
+    condition     = contains(["agentcore", "user"], var.mcp_type)
+    error_message = "mcp_type must be one of: agentcore, user."
+  }
+}
+
 variable "ai_name" {
   description = "MCP name. Used in every path: /<domain>/mcp/<ai_name>."
   type        = string
@@ -25,7 +41,7 @@ variable "domain_mappings" {
 }
 
 variable "service" {
-  description = "Upstream service. plugins = config for enforced service-level plugins only."
+  description = "Upstream service. plugins = config for the service-level plugins enforced by mcp_type."
   type = object({
     host     = string
     path     = optional(string, "/")
@@ -36,14 +52,19 @@ variable "service" {
 
   validation {
     condition     = alltrue([for p in keys(var.service.plugins) : contains(local.enforced_service_plugin_names, p)])
-    error_message = "service.plugins only accepts enforced service plugins."
+    error_message = "service.plugins only accepts the service plugins enforced by this mcp_type: ${join(", ", local.enforced_service_plugin_names)}."
+  }
+
+  validation {
+    condition     = alltrue([for p in local.profile.required_service_plugins : contains(keys(var.service.plugins), p)])
+    error_message = "service.plugins must include: ${join(", ", local.profile.required_service_plugins)}."
   }
 }
 
 variable "mcp_route" {
   description = <<-EOT
     Main MCP route at /<domain>/mcp/<ai_name>.
-    plugins = config overrides for the enforced route plugins (default: mcp-proxy, openid-connect, rate-limiting).
+    plugins = config overrides for the route plugins enforced by mcp_type.
   EOT
   type = object({
     methods = optional(list(string), ["GET", "POST", "OPTIONS"])
@@ -57,8 +78,13 @@ variable "mcp_route" {
   }
 
   validation {
+    condition     = length(setintersection(keys(var.mcp_route.plugins), local.enforced_service_plugin_names)) == 0
+    error_message = "mcp_route.plugins cannot configure a plugin that mcp_type enforces at service level (${join(", ", local.enforced_service_plugin_names)}). Configure it in service.plugins."
+  }
+
+  validation {
     condition     = alltrue([for p in keys(var.mcp_route.plugins) : contains(local.enforced_route_plugin_names, p)])
-    error_message = "mcp_route.plugins only accepts the enforced route plugins (see enforced_route_plugin_names)."
+    error_message = "mcp_route.plugins only accepts the route plugins enforced by this mcp_type: ${join(", ", local.enforced_route_plugin_names)}."
   }
 }
 
@@ -82,6 +108,11 @@ variable "well_known" {
   EOT
   type        = any
   default     = {}
+
+  validation {
+    condition     = length(var.well_known) == 0 || local.profile.allow_well_known
+    error_message = "well_known is not allowed for this mcp_type."
+  }
 
   validation {
     condition     = alltrue([for k, _ in var.well_known : contains(keys(local.well_known_catalog), k)])
@@ -129,6 +160,11 @@ variable "additional_routes" {
   default     = {}
 
   validation {
+    condition     = length(var.additional_routes) == 0 || local.profile.allow_additional_routes
+    error_message = "additional_routes is not allowed for this mcp_type."
+  }
+
+  validation {
     condition     = alltrue([for name, _ in var.additional_routes : can(regex("^[a-z0-9-]+$", name))])
     error_message = "additional_routes keys must be lowercase letters, numbers, and hyphens."
   }
@@ -157,43 +193,5 @@ variable "additional_routes" {
       for _, r in var.additional_routes : [for m in try(r.methods, []) : contains(local.http_methods, m)]
     ]))
     error_message = "additional_routes methods must be valid HTTP methods."
-  }
-}
-
-variable "enforced_service_plugin_names" {
-  description = <<-EOT
-    Plugins enforced at service level (apply to every route on the service). Config comes from service.plugins.
-    Set by the use-case wrappers; the root default enforces none.
-  EOT
-  type        = list(string)
-  default     = []
-
-  validation {
-    condition     = alltrue([for p in var.enforced_service_plugin_names : contains(local.supported_plugins, p)])
-    error_message = "enforced_service_plugin_names must be a subset of: ${join(", ", local.supported_plugins)}."
-  }
-
-  validation {
-    condition     = length(distinct(var.enforced_service_plugin_names)) == length(var.enforced_service_plugin_names)
-    error_message = "enforced_service_plugin_names must not contain duplicates."
-  }
-}
-
-variable "enforced_route_plugin_names" {
-  description = <<-EOT
-    Plugins enforced on the main MCP route only (never on well-known or additional routes). Config comes from mcp_route.plugins.
-    Set by the use-case wrappers; the root default is mcp-proxy, openid-connect, rate-limiting.
-  EOT
-  type        = list(string)
-  default     = ["mcp-proxy", "openid-connect", "rate-limiting"]
-
-  validation {
-    condition     = alltrue([for p in var.enforced_route_plugin_names : contains(local.supported_plugins, p)])
-    error_message = "enforced_route_plugin_names must be a subset of: ${join(", ", local.supported_plugins)}."
-  }
-
-  validation {
-    condition     = length(distinct(var.enforced_route_plugin_names)) == length(var.enforced_route_plugin_names)
-    error_message = "enforced_route_plugin_names must not contain duplicates."
   }
 }

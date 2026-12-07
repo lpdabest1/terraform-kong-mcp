@@ -1,4 +1,6 @@
 variable "control_plane_id" { type = string }
+variable "tags" { type = list(string) }
+
 variable "route_id" {
   description = "Attach the plugin to this route. Set exactly one of route_id or service_id."
   type        = string
@@ -15,9 +17,9 @@ variable "service_id" {
     error_message = "Set exactly one of route_id or service_id."
   }
 }
-variable "tags" { type = list(string) }
 
 variable "config" {
+  description = "Overrides for default_config in locals.tf. Unset (null) attributes keep the default."
   type = object({
     status_code  = optional(number)
     content_type = optional(string)
@@ -25,10 +27,4 @@ variable "config" {
   })
   default  = {}
   nullable = false
-}
-
-locals {
-  status_code  = coalesce(var.config.status_code, 200)
-  content_type = coalesce(var.config.content_type, "application/json")
-  body         = coalesce(var.config.body, "{}")
 }

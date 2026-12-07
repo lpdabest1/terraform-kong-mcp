@@ -5,8 +5,8 @@ resource "konnect_gateway_plugin_request_termination" "this" {
   tags             = var.tags
 
   config = {
-    status_code  = local.status_code
-    content_type = local.content_type
-    body         = local.body
+    status_code  = local.config.status_code
+    content_type = local.config.content_type
+    body         = local.config.body
   }
 }

@@ -6,7 +6,7 @@ resource "konnect_gateway_plugin_ai_mcp_proxy" "this" {
   tags             = var.tags
 
   config = {
-    mode                  = local.mode
-    max_request_body_size = var.config.max_request_body_size
+    mode                  = local.config.mode
+    max_request_body_size = local.config.max_request_body_size
   }
 }

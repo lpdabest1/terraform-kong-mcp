@@ -5,15 +5,15 @@ resource "konnect_gateway_plugin_rate_limiting" "this" {
   tags             = var.tags
 
   config = {
-    second              = var.config.second
-    minute              = local.minute
-    hour                = var.config.hour
-    day                 = var.config.day
-    month               = var.config.month
-    year                = var.config.year
-    limit_by            = coalesce(var.config.limit_by, "consumer")
-    policy              = coalesce(var.config.policy, "local")
-    fault_tolerant      = var.config.fault_tolerant
-    hide_client_headers = var.config.hide_client_headers
+    second              = local.config.second
+    minute              = local.config.minute
+    hour                = local.config.hour
+    day                 = local.config.day
+    month               = local.config.month
+    year                = local.config.year
+    limit_by            = local.config.limit_by
+    policy              = local.config.policy
+    fault_tolerant      = local.config.fault_tolerant
+    hide_client_headers = local.config.hide_client_headers
   }
 }

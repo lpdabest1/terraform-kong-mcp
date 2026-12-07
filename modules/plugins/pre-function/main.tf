@@ -5,11 +5,15 @@ resource "konnect_gateway_plugin_pre_function" "this" {
   tags             = var.tags
 
   config = {
-    certificate   = var.config.certificate
-    rewrite       = var.config.rewrite
-    access        = var.config.access
-    header_filter = var.config.header_filter
-    body_filter   = var.config.body_filter
-    log           = var.config.log
+    access            = local.config.access
+    certificate       = local.config.certificate
+    rewrite           = local.config.rewrite
+    header_filter     = local.config.header_filter
+    body_filter       = local.config.body_filter
+    log               = local.config.log
+    ws_handshake      = local.config.ws_handshake
+    ws_client_frame   = local.config.ws_client_frame
+    ws_upstream_frame = local.config.ws_upstream_frame
+    ws_close          = local.config.ws_close
   }
 }

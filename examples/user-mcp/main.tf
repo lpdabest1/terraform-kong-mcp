@@ -1,8 +1,9 @@
 module "user_mcp" {
   # Consumers use:
-  #   source = "git::https://github.com/your-org/terraform-kong-mcp.git//modules/user-mcp?ref=v1.0.0"
-  source = "../../modules/user-mcp"
+  #   source = "git::https://github.com/your-org/terraform-kong-mcp.git?ref=v1.0.0"
+  source = "../.."
 
+  mcp_type    = "user"
   ai_name     = "notes"
   oidc_issuer = "https://login.example.com/oauth2/default"
 

@@ -25,16 +25,28 @@ locals {
   # ---------------------------------------------------------------------------
   supported_plugins = ["mcp-proxy", "openid-connect", "rate-limiting", "rate-limiting-advanced", "request-termination", "pre-function"]
 
-  # Set by the use-case wrappers (modules/agentcore, modules/user-mcp); root defaults keep the original behavior.
-  enforced_service_plugin_names = var.enforced_service_plugin_names # service level: applies to every route on the service
-  enforced_route_plugin_names   = var.enforced_route_plugin_names   # main route only
+  # Use-case profile (config only, from modules/agentcore and modules/user-mcp), selected by var.mcp_type.
+  profiles = {
+    agentcore = module.agentcore.profile
+    user      = module.user_mcp.profile
+  }
+  profile = local.profiles[var.mcp_type]
+
+  enforced_service_plugin_names = local.profile.enforced_service_plugin_names # service level: applies to every route on the service
+  enforced_route_plugin_names   = local.profile.enforced_route_plugin_names   # main route only
 
   service_plugin_config = {
-    for p in local.enforced_service_plugin_names : p => try(var.service.plugins[p], {})
+    for p in local.enforced_service_plugin_names : p => merge(
+      try(local.profile.plugin_defaults[p], {}),
+      try(var.service.plugins[p], {}),
+    )
   }
 
   main_route_plugin_config = {
-    for p in local.enforced_route_plugin_names : p => try(var.mcp_route.plugins[p], {})
+    for p in local.enforced_route_plugin_names : p => merge(
+      try(local.profile.plugin_defaults[p], {}),
+      try(var.mcp_route.plugins[p], {}),
+    )
   }
 
   # ---------------------------------------------------------------------------
@@ -85,7 +97,7 @@ locals {
     }
   }
 
-  well_known_enabled = { for type, cfg in local.well_known_input : type => cfg if cfg.enabled }
+  well_known_enabled = { for type, cfg in local.well_known_input : type => cfg if cfg.enabled && local.profile.allow_well_known }
 
   # request-termination bodies: catalog default (optional) + team body + locked, nulls dropped
   rt_bodies = {
@@ -108,7 +120,7 @@ locals {
     }
   }
 
-  additional_enabled = { for name, r in local.additional_input : name => r if r.enabled }
+  additional_enabled = { for name, r in local.additional_input : name => r if r.enabled && local.profile.allow_additional_routes }
 
   # ---------------------------------------------------------------------------
   # Routes (every entry has the same attribute types so they merge cleanly)
